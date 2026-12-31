@@ -31,9 +31,11 @@ KB = load_genre_knowledge()
 NOW = datetime(2026, 11, 26, 12, tzinfo=UTC)
 
 
-def mood(days_ago: float, valence: float, energy: float, *labels: str) -> MoodEntry:
+def mood(
+    days_ago: float, valence: float, energy: float, *labels: str, now: datetime = NOW
+) -> MoodEntry:
     return MoodEntry(
-        at=NOW - timedelta(days=days_ago),
+        at=now - timedelta(days=days_ago),
         valence=valence,
         energy=energy,
         labels=list(labels) or ["calm"],
@@ -56,7 +58,7 @@ def dna(*genres: str, artists: tuple[str, ...] = ("Prateek Kuhad", "Lauv")):  # 
     return music_dna(prefs, KB)
 
 
-def rating(days_ago: int, value: int, artist: str) -> FeedbackRecord:
+def rating(days_ago: int, value: int, artist: str, now: datetime = NOW) -> FeedbackRecord:
     return FeedbackRecord.model_construct(
         track_id=f"t{days_ago}{artist}",
         value=value,
@@ -67,7 +69,7 @@ def rating(days_ago: int, value: int, artist: str) -> FeedbackRecord:
         valence=0.5,
         energy=0.5,
         user_id=USER.id,
-        updated_at=NOW - timedelta(days=days_ago),
+        updated_at=now - timedelta(days=days_ago),
     )
 
 
@@ -214,8 +216,13 @@ class Ratings:
 
 
 def api(logged_in: bool = True) -> TestClient:
+    # The API reads the real clock and looks back 30 days, so this data must be recent too
+    now = datetime.now(UTC)
     moods = FakeMoodLog(USER.id)
-    moods.entries[USER.id] = [mood(5, 0.3, 0.6, "low"), mood(1, 0.7, 0.4, "calm")]
+    moods.entries[USER.id] = [
+        mood(5, 0.3, 0.6, "low", now=now),
+        mood(1, 0.7, 0.4, "calm", now=now),
+    ]
     preferences = FakePreferences()
     preferences.by_user[USER.id] = Preferences(
         user_id=USER.id,
@@ -231,7 +238,7 @@ def api(logged_in: bool = True) -> TestClient:
     sources = RewindSources(
         moods,  # type: ignore[arg-type]
         preferences,  # type: ignore[arg-type]
-        Ratings([rating(1, 1, "Lauv")]),  # type: ignore[arg-type]
+        Ratings([rating(1, 1, "Lauv", now=now)]),  # type: ignore[arg-type]
         playlists,  # type: ignore[arg-type]
     )
     app = create_app(Settings(_env_file=None))

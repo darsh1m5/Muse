@@ -14,7 +14,7 @@
 | C3 | README | Title, problem, team, features, stack, setup, screenshots, git workflow | Verified | All sections present, including screenshots from the deployed demo |
 | C4 | Automated tests | ≥ 3 automated tests (we target ≥ 80% backend coverage) | Verified | 285 pytest tests run in CI on every push (plus 13 database tests with `pytest --db`) |
 | C5 | CI | GitHub Actions on push showing pass/fail | Verified | `.github/workflows/ci.yml`: Lint and Tests jobs on every push and PR (Actions tab) |
-| C6 | Deployment | A public deployment URL with documented setup | Verified | https://muse-api-mu05.onrender.com (`/ready` shows the database `ok`); `render.yaml` + [deployment runbook](DEPLOYMENT.md) |
+| C6 | Deployment | A public deployment URL with documented setup | Verified | In the original repository: https://muse-api-mu05.onrender.com (`/ready` shows the database `ok`); `render.yaml` + [deployment runbook](DEPLOYMENT.md) |
 
 ## 2. Functional requirements
 

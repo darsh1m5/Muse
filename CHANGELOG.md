@@ -5,6 +5,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning: [S
 
 ## [Unreleased]
 
+### Added
+- `scripts/setup.sh` and `scripts/run.sh`: run the whole app on macOS or Linux without Docker; `--demo` shows the website with sample data
+
+### Fixed
+- The Rewind PDF test used a fixed date and began failing once that date was more than 30 days old
+- Vulnerable development-only npm packages updated (`npm audit fix`)
+- README: this copy is run locally; the Render deployment belongs to the original repository
+
 ## [1.0.0] - 2026-12-25
 
 The complete app: Classics, Essential and Advanced stages, live on Render.

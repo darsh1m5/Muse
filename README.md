@@ -1,7 +1,7 @@
 # Muse 🎧
 
 [![CI](https://github.com/darsh1m5/Muse/actions/workflows/ci.yml/badge.svg)](https://github.com/darsh1m5/Muse/actions/workflows/ci.yml)
-[![Live demo](https://img.shields.io/badge/live-demo-E4572E)](https://muse-api-mu05.onrender.com/app/)
+[![Run locally](https://img.shields.io/badge/run-locally-E4572E)](#run-it-locally)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
@@ -11,15 +11,15 @@
 
 Tell Muse how you feel, with a few mood chips or in your own words. It reads the mood, mixes songs you already love with ones you're likely to love, explains every pick, and saves the playlist to your Spotify with its own cover art. Over time it learns from your 👍 and 👎, shows how your moods change, and wraps it all into a shareable PDF.
 
-**Live:** [muse-api-mu05.onrender.com/app](https://muse-api-mu05.onrender.com/app/) · **API docs:** [/docs](https://muse-api-mu05.onrender.com/docs)
+**Try it:** two commands start the whole app on your computer. See [Run it locally](#run-it-locally).
 
 ![Muse playlist page](docs/screenshots/web/playlist.jpg)
 
-> The live app runs in Spotify's Development Mode, so logging in works only for allowlisted Spotify accounts. Everything else (mood reading, the website, the API docs) is open to try. The free server sleeps when idle; the first visit can take about a minute.
+> This repository is not hosted anywhere. Mood reading, the website and the API docs work with no keys. Real playlists need your own free Spotify app keys, and logging in also needs MongoDB. Without keys, `--demo` shows every page with sample data, labelled as such on screen.
 
 ## My contribution
 
-A team project by Atharva Ingale, Darsh Mahobia and Piyush Mishra, originally published at [AthxrvA7/Muse](https://github.com/AthxrvA7/Muse). The live demo is deployed from the original project.
+A team project by Atharva Ingale, Darsh Mahobia and Piyush Mishra, originally published at [AthxrvA7/Muse](https://github.com/AthxrvA7/Muse). The original project has its own deployment on Render, which I do not run.
 
 I ([Darsh Mahobia](https://github.com/darsh1m5)) worked on the DevOps side:
 
@@ -27,6 +27,7 @@ I ([Darsh Mahobia](https://github.com/darsh1m5)) worked on the DevOps side:
 - Website checks in CI: lint, type check, tests and production build
 - Multi-stage, non-root Dockerfile and a docker-compose setup with a local MongoDB
 - A CI job that builds the image and smoke-tests the running containers
+- One-command local setup and run scripts for macOS and Linux
 - Dependency audits, Dependabot, issue and pull request templates
 
 ---
@@ -112,7 +113,7 @@ The full design, with every decision and its alternatives, is in [Architecture](
 | AI / data | scikit-learn (emotion classifier), Pandas (training), Pillow (cover art, Rewind PDF) |
 | Data | MongoDB Atlas (TTL indexes for expiring data) |
 | Music services | Spotify Web API, Last.fm API, Deezer API |
-| DevOps | Git + GitHub Flow, GitHub Actions, Docker + Docker Compose, Dependabot, Render |
+| DevOps | Git + GitHub Flow, GitHub Actions, Docker + Docker Compose, Dependabot |
 | Testing | pytest (400+ tests, 90% coverage gate), Node test runner, ESLint, TypeScript, Ruff |
 
 ## Engineering highlights
@@ -121,14 +122,34 @@ The full design, with every decision and its alternatives, is in [Architecture](
 - **Security:** OAuth 2.0 authorisation-code login with single-use state; Spotify tokens encrypted at rest (Fernet); only hashed session IDs stored; httpOnly `SameSite=Lax` cookies with an Origin check; strict Content-Security-Policy; per-IP rate limits; request size limits. A hard allow-list means Muse can only create new playlists, never touch existing ones.
 - **Privacy:** mood text is never stored; mood history is opt-in and expires after 90 days; full data export and account deletion. See [Security, privacy & wellbeing](docs/SECURITY_PRIVACY.md).
 - **Resilience:** Spotify searches cached for 6 hours, rate-limit responses respected with `Retry-After`, partial results still make a playlist, separate liveness (`/health`) and readiness (`/ready`) checks, structured JSON logs with request IDs.
-- **CI/CD:** every push runs five GitHub Actions jobs; merges to `main` deploy automatically to Render.
+- **CI/CD:** every push runs five GitHub Actions jobs; in the original repository, merges to `main` also deploy to Render.
 
 ## Run it locally
+
+### Without Docker (macOS and Linux)
+
+Needs Python 3.12+ and Node.js 22.6+.
+
+```bash
+git clone https://github.com/darsh1m5/Muse.git
+cd Muse
+bash scripts/setup.sh         # once: installs everything
+bash scripts/run.sh           # the real app at http://127.0.0.1:8000/app/
+bash scripts/run.sh --demo    # or: the website alone with sample data, at http://localhost:5173/app/
+```
+
+| | No keys | Spotify keys | Spotify keys, MongoDB and encryption key |
+|---|---|---|---|
+| Mood reading, website, API docs | ✅ | ✅ | ✅ |
+| Song search and playlists | – | ✅ | ✅ |
+| Login, saving to Spotify, history, Rewind | – | – | ✅ |
+
+Keys go in `.env`, which setup creates and git ignores. See [Configuration](#configuration).
 
 ### Everything with Docker (one command)
 
 ```bash
-git clone https://github.com/AthxrvA7/Muse.git
+git clone https://github.com/darsh1m5/Muse.git
 cd Muse
 cp .env.example .env        # Windows: Copy-Item .env.example .env
 docker compose up --build
@@ -247,7 +268,7 @@ GitHub Actions are pinned to commit SHAs, and Dependabot opens weekly update PRs
 
 ## Deployment
 
-`main` deploys automatically to **Render** using the Blueprint in [`render.yaml`](render.yaml), with **MongoDB Atlas** as the database. Secrets live only in Render's dashboard. Setup, rollback and troubleshooting: [deployment runbook](docs/DEPLOYMENT.md).
+The original repository's `main` deploys to **Render** using the Blueprint in [`render.yaml`](render.yaml), with **MongoDB Atlas** as the database. This copy is not deployed. Secrets live only in Render's dashboard. Setup, rollback and troubleshooting: [deployment runbook](docs/DEPLOYMENT.md).
 
 The Docker image (two stages: Node builds the website, a slim Python image runs FastAPI as a non-root user with a healthcheck) runs anywhere containers do.
 
