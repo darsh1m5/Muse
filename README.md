@@ -1,6 +1,6 @@
 # Muse 🎧
 
-[![CI](https://github.com/AthxrvA7/Muse/actions/workflows/ci.yml/badge.svg)](https://github.com/AthxrvA7/Muse/actions/workflows/ci.yml)
+[![CI](https://github.com/darsh1m5/Muse/actions/workflows/ci.yml/badge.svg)](https://github.com/darsh1m5/Muse/actions/workflows/ci.yml)
 [![Live demo](https://img.shields.io/badge/live-demo-E4572E)](https://muse-api-mu05.onrender.com/app/)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
@@ -16,6 +16,18 @@ Tell Muse how you feel, with a few mood chips or in your own words. It reads the
 ![Muse playlist page](docs/screenshots/web/playlist.jpg)
 
 > The live app runs in Spotify's Development Mode, so logging in works only for allowlisted Spotify accounts. Everything else (mood reading, the website, the API docs) is open to try. The free server sleeps when idle; the first visit can take about a minute.
+
+## My contribution
+
+A team project by Atharva Ingale, Darsh Mahobia and Piyush Mishra, originally published at [AthxrvA7/Muse](https://github.com/AthxrvA7/Muse). The live demo is deployed from the original project.
+
+I ([Darsh Mahobia](https://github.com/darsh1m5)) worked on the DevOps side:
+
+- GitHub Actions workflow for linting and tests, then a 90% coverage gate and database tests against MongoDB
+- Website checks in CI: lint, type check, tests and production build
+- Multi-stage, non-root Dockerfile and a docker-compose setup with a local MongoDB
+- A CI job that builds the image and smoke-tests the running containers
+- Dependency audits, Dependabot, issue and pull request templates
 
 ---
 
